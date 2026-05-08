@@ -1,0 +1,668 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="UTF-8"/>
+  <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+  <title>Online Order Form – Toko Serba Ada</title>
+  <meta name="description" content="Formulir pemesanan online profesional dengan tampilan struk kertas."/>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=DM+Serif+Display&family=JetBrains+Mono:wght@400;600&display=swap" rel="stylesheet"/>
+  <style>
+    :root {
+      --cream: #faf8f3;
+      --ink: #1a1a2e;
+      --muted: #6b7280;
+      --border: #e2ddd5;
+      --accent: #c8975a;
+    }
+    * { box-sizing: border-box; }
+    body {
+      font-family: 'Inter', sans-serif;
+      background: #ede9e0;
+      background-image:
+        radial-gradient(circle at 20% 20%, rgba(200,151,90,0.08) 0%, transparent 50%),
+        radial-gradient(circle at 80% 80%, rgba(26,26,46,0.05) 0%, transparent 50%);
+      min-height: 100vh;
+    }
+    .paper {
+      background: var(--cream);
+      box-shadow:
+        0 1px 0 #fff inset,
+        0 20px 60px rgba(0,0,0,0.12),
+        0 4px 12px rgba(0,0,0,0.08),
+        6px 6px 0 #d4cfc6;
+    }
+    .heading-font { font-family: 'DM Serif Display', serif; }
+    .mono { font-family: 'JetBrains Mono', monospace; }
+    .dashed { border-top: 2px dashed #d4cfc6; }
+
+    /* Inputs */
+    .field-input {
+      width: 100%;
+      background: transparent;
+      border: none;
+      border-bottom: 1.5px dotted #c9c2b8;
+      padding: 6px 0;
+      font-size: 0.875rem;
+      color: var(--ink);
+      outline: none;
+      transition: border-color 0.2s;
+    }
+    .field-input:focus { border-bottom-color: var(--accent); border-bottom-style: solid; }
+    .field-input::placeholder { color: #b8b0a5; }
+
+    /* Delete btn */
+    .del-btn {
+      background: none; border: none; cursor: pointer;
+      color: #c9c2b8; transition: color 0.15s; padding: 2px;
+      display: flex; align-items: center; justify-content: center;
+    }
+    .del-btn:hover { color: #ef4444; }
+
+    /* Qty buttons */
+    .qty-btn {
+      width: 22px; height: 22px; border-radius: 50%;
+      background: #ece8e0; color: #555; font-size: 14px; font-weight: 700;
+      border: none; cursor: pointer;
+      display: flex; align-items: center; justify-content: center;
+      transition: background 0.15s;
+    }
+    .qty-btn:hover { background: var(--accent); color: #fff; }
+
+    /* Total box */
+    .total-card {
+      background: var(--ink); color: #fff;
+      border-radius: 14px; padding: 20px;
+      position: relative; overflow: hidden;
+    }
+    .total-card::before {
+      content: ''; position: absolute;
+      top: -30px; right: -30px; width: 120px; height: 120px;
+      border-radius: 50%; background: rgba(200,151,90,0.15);
+    }
+
+    /* WA button */
+    .wa-btn {
+      width: 100%; padding: 16px;
+      background: linear-gradient(135deg, #25d366 0%, #128c7e 100%);
+      color: #fff; border: none; border-radius: 14px;
+      font-size: 1rem; font-weight: 700; cursor: pointer;
+      display: flex; align-items: center; justify-content: center; gap: 10px;
+      box-shadow: 0 4px 20px rgba(37,211,102,0.35);
+      transition: transform 0.15s, box-shadow 0.15s;
+    }
+    .wa-btn:hover { transform: translateY(-2px); box-shadow: 0 8px 28px rgba(37,211,102,0.45); }
+    .wa-btn:active { transform: translateY(0); }
+
+    /* Lined textarea */
+    .lined {
+      background-image: repeating-linear-gradient(transparent, transparent 27px, #e8e4dd 27px, #e8e4dd 28px);
+      background-size: 100% 28px; line-height: 28px;
+    }
+
+    /* Stamp decoration */
+    .stamp {
+      position: absolute; width: 60px; height: 60px;
+      border: 3px solid rgba(255,255,255,0.2); border-radius: 50%;
+      display: flex; align-items: center; justify-content: center;
+    }
+
+    /* Scrollbar */
+    ::-webkit-scrollbar { width: 4px; }
+    ::-webkit-scrollbar-track { background: #f0ede8; }
+    ::-webkit-scrollbar-thumb { background: #c9c2b8; border-radius: 2px; }
+
+    /* ── MARKETPLACE ──────────────────────────────────────── */
+
+    /* Search */
+    .search-wrap { position: relative; margin-bottom: 12px; }
+    .search-icon {
+      position: absolute; left: 10px; top: 50%;
+      transform: translateY(-50%); color: #b8b0a5; pointer-events: none;
+    }
+    .search-input {
+      width: 100%; padding: 9px 12px 9px 34px;
+      border: 1.5px solid #e2ddd5; border-radius: 10px;
+      font-size: 0.82rem; color: var(--ink); background: white;
+      outline: none; transition: border-color 0.2s;
+      font-family: 'Inter', sans-serif;
+    }
+    .search-input:focus { border-color: var(--accent); }
+    .search-input::placeholder { color: #c9c2b8; }
+
+    /* Category pills */
+    .cat-scroll {
+      display: flex; gap: 8px; overflow-x: auto; padding-bottom: 8px; margin-bottom: 14px;
+      scrollbar-width: none; -ms-overflow-style: none;
+    }
+    .cat-scroll::-webkit-scrollbar { display: none; }
+    .cat-pill {
+      flex-shrink: 0; padding: 6px 14px; border-radius: 20px;
+      font-size: 0.72rem; font-weight: 600;
+      border: 1.5px solid #e2ddd5; background: white; color: #9a9189;
+      cursor: pointer; transition: all 0.18s; white-space: nowrap;
+    }
+    .cat-pill.active { background: var(--ink); border-color: var(--ink); color: white; }
+    .cat-pill:not(.active):hover { border-color: var(--accent); color: var(--accent); }
+
+    /* Product grid */
+    .product-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; }
+
+    /* Product card */
+    .product-card {
+      background: white; border-radius: 14px; overflow: hidden;
+      border: 1px solid #ece8e0;
+      transition: transform 0.18s, box-shadow 0.18s;
+    }
+    .product-card:hover { transform: translateY(-3px); box-shadow: 0 10px 28px rgba(0,0,0,0.09); }
+
+    /* Image area */
+    .product-img-area {
+      height: 96px; display: flex; align-items: center; justify-content: center;
+      position: relative;
+    }
+    .product-emoji { font-size: 2.8rem; line-height: 1; user-select: none; }
+
+    /* Badges */
+    .cat-badge {
+      position: absolute; top: 7px; left: 7px;
+      background: rgba(255,255,255,0.88); backdrop-filter: blur(4px);
+      border-radius: 6px; padding: 2px 7px;
+      font-size: 0.58rem; font-weight: 700; color: #555;
+      text-transform: uppercase; letter-spacing: 0.06em;
+    }
+    .in-cart-badge {
+      position: absolute; top: 7px; right: 7px;
+      background: #16a34a; color: white; border-radius: 50%;
+      width: 20px; height: 20px; font-size: 0.65rem; font-weight: 700;
+      display: flex; align-items: center; justify-content: center;
+      box-shadow: 0 2px 6px rgba(22,163,74,0.4);
+    }
+
+    /* Product info */
+    .product-info { padding: 10px; }
+    .product-name {
+      font-size: 0.78rem; font-weight: 700; color: var(--ink);
+      line-height: 1.3; margin-bottom: 4px;
+      display: -webkit-box; -webkit-line-clamp: 2; line-clamp: 2;
+      -webkit-box-orient: vertical; overflow: hidden;
+    }
+    .star-row { display: flex; align-items: center; gap: 3px; margin-bottom: 5px; }
+    .stars { color: #f59e0b; font-size: 0.65rem; letter-spacing: 1px; }
+    .rating-text { font-size: 0.6rem; color: #9a9189; }
+    .sold-text { font-size: 0.6rem; color: #b8b0a5; margin-bottom: 7px; }
+    .product-price {
+      font-size: 0.82rem; font-weight: 700; color: var(--accent);
+      font-family: 'JetBrains Mono', monospace; margin-bottom: 9px;
+    }
+
+    /* Add to cart btn */
+    .add-cart-btn {
+      width: 100%; padding: 7px 6px;
+      background: var(--ink); color: white; border: none; border-radius: 8px;
+      font-size: 0.72rem; font-weight: 700; cursor: pointer;
+      transition: background 0.18s;
+      display: flex; align-items: center; justify-content: center; gap: 4px;
+      font-family: 'Inter', sans-serif;
+    }
+    .add-cart-btn:hover { background: #2d2b55; }
+
+    /* In-card qty control */
+    .in-card-qty {
+      display: flex; align-items: center; justify-content: space-between;
+      background: #f4f1eb; border-radius: 8px; padding: 4px 6px;
+    }
+    .in-card-btn {
+      width: 24px; height: 24px; border-radius: 6px;
+      background: white; color: var(--ink); font-size: 15px; font-weight: 700;
+      border: 1px solid #e2ddd5; cursor: pointer;
+      display: flex; align-items: center; justify-content: center;
+      transition: all 0.15s;
+    }
+    .in-card-btn:hover { background: var(--accent); color: white; border-color: var(--accent); }
+    .in-card-num { font-size: 0.85rem; font-weight: 700; color: var(--ink); min-width: 22px; text-align: center; }
+
+    /* No results */
+    .no-results { text-align: center; padding: 28px 0; color: #b8b0a5; font-size: 0.85rem; }
+
+    /* Cart items */
+    @keyframes slideIn {
+      from { opacity: 0; transform: translateY(-6px); }
+      to   { opacity: 1; transform: translateY(0); }
+    }
+    .cart-item {
+      display: flex; align-items: flex-start; gap: 10px;
+      background: white; border: 1px solid #ece8e0;
+      border-radius: 12px; padding: 10px 12px;
+      animation: slideIn 0.2s ease;
+    }
+    .cart-img {
+      width: 46px; height: 46px; border-radius: 9px;
+      display: flex; align-items: center; justify-content: center;
+      font-size: 1.7rem; flex-shrink: 0;
+    }
+    .cart-info { flex: 1; min-width: 0; }
+    .cart-name { font-size: 0.8rem; font-weight: 700; color: var(--ink); }
+    .cart-variant-sel {
+      margin-top: 4px; font-size: 0.68rem; color: #555;
+      background: #f4f1eb; border: 1px solid #e2ddd5; border-radius: 6px;
+      padding: 3px 7px; outline: none; cursor: pointer;
+      font-family: 'Inter', sans-serif;
+    }
+    .cart-sub {
+      font-size: 0.78rem; font-weight: 700; color: var(--accent);
+      font-family: 'JetBrains Mono', monospace; margin-top: 5px;
+    }
+    .cart-controls { display: flex; flex-direction: column; align-items: flex-end; gap: 8px; flex-shrink: 0; }
+    .qty-inline { display: flex; align-items: center; gap: 6px; }
+    .qty-num { font-size: 0.82rem; font-weight: 700; min-width: 20px; text-align: center; color: var(--ink); }
+
+    /* Empty cart */
+    .empty-cart { text-align: center; padding: 24px 0; color: #c9c2b8; }
+    .empty-cart .ec-icon { font-size: 2.5rem; margin-bottom: 8px; }
+    .empty-cart p { font-size: 0.82rem; }
+
+    /* Count badge */
+    .count-badge {
+      font-size: 0.65rem; font-weight: 700;
+      background: var(--accent); color: white;
+      border-radius: 10px; padding: 2px 8px;
+    }
+  </style>
+</head>
+<body class="py-8 px-4">
+
+<div class="max-w-xl mx-auto">
+  <div class="paper rounded-2xl overflow-hidden">
+
+    <!-- HEADER -->
+    <div style="background: linear-gradient(135deg, #1a1a2e 0%, #2d2b55 100%);" class="relative px-6 py-7 text-center text-white overflow-hidden">
+      <div class="stamp" style="top:12px; left:16px;"><div class="w-8 h-8 border-2 border-white/20 rounded-full"></div></div>
+      <div class="stamp" style="top:12px; right:16px;"><div class="w-8 h-8 border-2 border-white/20 rounded-full"></div></div>
+      <div style="position:absolute;bottom:-40px;left:-40px;width:150px;height:150px;border-radius:50%;background:rgba(200,151,90,0.08);"></div>
+      <div style="position:absolute;top:-60px;right:-30px;width:180px;height:180px;border-radius:50%;background:rgba(200,151,90,0.06);"></div>
+
+      <p class="text-xs tracking-widest uppercase mb-2" style="color:rgba(200,151,90,0.8);">✦ Order Form ✦</p>
+      <h1 class="heading-font text-4xl font-bold mb-2">Toko Serba Ada</h1>
+      <div style="border-top:1.5px dashed rgba(255,255,255,0.15);" class="my-3"></div>
+      <div class="flex flex-col sm:flex-row justify-center gap-1 sm:gap-6 text-sm" style="color:rgba(255,255,255,0.65);">
+        <span>📍 Jl. Merdeka No. 12, Jakarta Pusat</span>
+        <span>📞 +62 812-3456-7890</span>
+      </div>
+      <div class="mt-4 flex justify-between text-xs mono" style="color:rgba(255,255,255,0.45);">
+        <span id="order-no">No: <span style="color:rgba(200,151,90,0.9);">—</span></span>
+        <span id="order-date">—</span>
+      </div>
+    </div>
+
+    <!-- BODY -->
+    <div class="px-6 py-6 space-y-6">
+
+      <!-- Customer Info -->
+      <section>
+        <div class="flex items-center gap-2 mb-4">
+          <div style="width:3px;height:16px;background:var(--accent);border-radius:2px;"></div>
+          <h2 class="text-xs font-bold uppercase tracking-widest" style="color:var(--muted);">Informasi Pelanggan</h2>
+        </div>
+        <div class="space-y-4">
+          <div>
+            <label class="block text-xs font-semibold mb-1" style="color:var(--muted);">Nama Lengkap <span style="color:#ef4444;">*</span></label>
+            <input id="cust-name" type="text" placeholder="Masukkan nama lengkap…" class="field-input"/>
+          </div>
+          <div>
+            <label class="block text-xs font-semibold mb-1" style="color:var(--muted);">Nomor WhatsApp <span style="color:#ef4444;">*</span></label>
+            <div style="display:flex;align-items:center;border-bottom:1.5px dotted #c9c2b8;">
+              <span class="text-sm pr-2" style="color:#9a9189;">🇮🇩 +62</span>
+              <input id="cust-wa" type="tel" placeholder="812-3456-7890" class="field-input" style="border:none;"/>
+            </div>
+          </div>
+          <div>
+            <label class="block text-xs font-semibold mb-1" style="color:var(--muted);">Alamat Pengiriman <span style="color:#ef4444;">*</span></label>
+            <textarea id="cust-addr" rows="2" placeholder="Jl. …, Kelurahan, Kecamatan, Kota, Kode Pos" class="field-input" style="resize:none;"></textarea>
+          </div>
+        </div>
+      </section>
+
+      <div class="dashed"></div>
+
+      <!-- PRODUCT CATALOG -->
+      <section>
+        <div class="flex items-center gap-2 mb-4">
+          <div style="width:3px;height:16px;background:var(--accent);border-radius:2px;"></div>
+          <h2 class="text-xs font-bold uppercase tracking-widest" style="color:var(--muted);">Pilih Produk</h2>
+        </div>
+
+        <!-- Search -->
+        <div class="search-wrap">
+          <svg class="search-icon" width="14" height="14" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2.2">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M21 21l-4.35-4.35M17 11A6 6 0 1 1 5 11a6 6 0 0 1 12 0z"/>
+          </svg>
+          <input id="search-input" type="text" class="search-input" placeholder="Cari produk…" oninput="renderProducts()"/>
+        </div>
+
+        <!-- Category pills -->
+        <div class="cat-scroll">
+          <button class="cat-pill active" onclick="setCat(this,'all')">🛍️ Semua</button>
+          <button class="cat-pill" onclick="setCat(this,'Pakaian')">👕 Pakaian</button>
+          <button class="cat-pill" onclick="setCat(this,'Sepatu')">👟 Sepatu</button>
+          <button class="cat-pill" onclick="setCat(this,'Tas')">🎒 Tas</button>
+          <button class="cat-pill" onclick="setCat(this,'Aksesoris')">⌚ Aksesoris</button>
+        </div>
+
+        <!-- Grid -->
+        <div id="product-grid" class="product-grid"></div>
+        <div id="no-results" class="no-results" style="display:none;">😕 Produk tidak ditemukan</div>
+      </section>
+
+      <div class="dashed"></div>
+
+      <!-- CART -->
+      <section>
+        <div class="flex items-center justify-between mb-4">
+          <div class="flex items-center gap-2">
+            <div style="width:3px;height:16px;background:var(--accent);border-radius:2px;"></div>
+            <h2 class="text-xs font-bold uppercase tracking-widest" style="color:var(--muted);">Keranjang Belanja</h2>
+          </div>
+          <span id="cart-count-badge" class="count-badge" style="display:none;">0 item</span>
+        </div>
+
+        <div id="cart-empty" class="empty-cart">
+          <div class="ec-icon">🛒</div>
+          <p>Belum ada produk dipilih.<br/><span style="font-size:0.75rem;color:#d4cfc6;">Pilih produk di atas untuk mulai belanja.</span></p>
+        </div>
+        <div id="cart-items" class="space-y-2" style="display:none;"></div>
+      </section>
+
+      <div class="dashed"></div>
+
+      <!-- Notes -->
+      <section>
+        <label class="block text-xs font-semibold mb-2" style="color:var(--muted);">📝 Catatan Tambahan</label>
+        <div class="lined rounded-xl overflow-hidden" style="border:1px solid #e8e4dd;">
+          <textarea id="notes" rows="3" placeholder="Contoh: warna khusus, waktu pengiriman, instruksi lain…"
+            style="width:100%;background:transparent;border:none;outline:none;padding:6px 12px;font-size:0.85rem;color:var(--ink);resize:none;line-height:28px;font-family:'Inter',sans-serif;"
+          ></textarea>
+        </div>
+      </section>
+
+      <div class="dashed"></div>
+
+      <!-- Summary + Total -->
+      <section>
+        <div class="flex gap-4 items-stretch">
+          <div class="flex-1 space-y-2 text-sm">
+            <div class="flex justify-between" style="color:var(--muted);">
+              <span>Subtotal</span>
+              <span id="sum-subtotal" class="mono font-semibold" style="color:var(--ink);">Rp 0</span>
+            </div>
+            <div class="flex justify-between" style="color:var(--muted);">
+              <span>Ongkos Kirim</span>
+              <span class="text-xs italic" style="color:#b8b0a5;">Negosiasi</span>
+            </div>
+            <div class="flex justify-between font-semibold pt-2" style="border-top:1px solid #e2ddd5;color:var(--ink);">
+              <span>Total Estimasi</span>
+              <span id="sum-total" class="mono">Rp 0</span>
+            </div>
+          </div>
+          <div class="total-card text-center" style="min-width:130px;">
+            <p class="text-xs uppercase tracking-widest mb-1" style="color:rgba(200,151,90,0.8);">Total</p>
+            <p id="big-total" class="heading-font text-2xl font-bold">Rp 0</p>
+          </div>
+        </div>
+      </section>
+
+    </div><!-- end body -->
+
+    <!-- FOOTER -->
+    <div style="background:#f4f1eb;border-top:1px solid #e8e4dd;" class="px-6 py-5">
+      <button class="wa-btn" onclick="sendWA()">
+        <svg xmlns="http://www.w3.org/2000/svg" width="22" height="22" fill="currentColor" viewBox="0 0 24 24"><path d="M17.472 14.382c-.297-.149-1.758-.867-2.03-.967-.273-.099-.471-.148-.67.15-.197.297-.767.966-.94 1.164-.173.199-.347.223-.644.075-.297-.15-1.255-.463-2.39-1.475-.883-.788-1.48-1.761-1.653-2.059-.173-.297-.018-.458.13-.606.134-.133.298-.347.446-.52.149-.174.198-.298.298-.497.099-.198.05-.371-.025-.52-.075-.149-.669-1.612-.916-2.207-.242-.579-.487-.5-.669-.51-.173-.008-.371-.01-.57-.01-.198 0-.52.074-.792.372-.272.297-1.04 1.016-1.04 2.479 0 1.462 1.065 2.875 1.213 3.074.149.198 2.096 3.2 5.077 4.487.709.306 1.262.489 1.694.625.712.227 1.36.195 1.871.118.571-.085 1.758-.719 2.006-1.413.248-.694.248-1.289.173-1.413-.074-.124-.272-.198-.57-.347m-5.421 7.403h-.004a9.87 9.87 0 01-5.031-1.378l-.361-.214-3.741.982.998-3.648-.235-.374a9.86 9.86 0 01-1.51-5.26c.001-5.45 4.436-9.884 9.888-9.884 2.64 0 5.122 1.03 6.988 2.898a9.825 9.825 0 012.893 6.994c-.003 5.45-4.437 9.884-9.885 9.884m8.413-18.297A11.815 11.815 0 0012.05 0C5.495 0 .16 5.335.157 11.892c0 2.096.547 4.142 1.588 5.945L.057 24l6.305-1.654a11.882 11.882 0 005.683 1.448h.005c6.554 0 11.89-5.335 11.893-11.893a11.821 11.821 0 00-3.48-8.413z"/></svg>
+        Kirim via WhatsApp
+      </button>
+      <p class="text-center text-xs mt-3" style="color:#b8b0a5;">Pesanan akan dikirim sebagai pesan teks ke WhatsApp toko.</p>
+    </div>
+
+  </div><!-- end paper -->
+  <p class="text-center text-xs mt-4" style="color:#9a9189;">© 2026 Toko Serba Ada &middot; Online Order System</p>
+</div>
+
+<script>
+  // ─── Catalog ────────────────────────────────────────────────────────────
+  const catalog = {
+    "Baju Kaos":       { category:"Pakaian",   variants:["S","M","L","XL","XXL"],       price:85000,  rating:4.8, sold:1247, image:"👕", bg:"linear-gradient(135deg,#dbeafe,#bfdbfe)" },
+    "Kemeja":          { category:"Pakaian",   variants:["S","M","L","XL"],             price:145000, rating:4.7, sold:863,  image:"👔", bg:"linear-gradient(135deg,#fce7f3,#fbcfe8)" },
+    "Celana Jeans":    { category:"Pakaian",   variants:["28","30","32","34"],          price:220000, rating:4.6, sold:592,  image:"👖", bg:"linear-gradient(135deg,#ede9fe,#ddd6fe)" },
+    "Celana Pendek":   { category:"Pakaian",   variants:["S","M","L","XL"],             price:110000, rating:4.5, sold:421,  image:"🩳", bg:"linear-gradient(135deg,#dcfce7,#bbf7d0)" },
+    "Jaket":           { category:"Pakaian",   variants:["M","L","XL","XXL"],           price:350000, rating:4.9, sold:328,  image:"🧥", bg:"linear-gradient(135deg,#fef9c3,#fef08a)" },
+    "Sepatu Sneakers": { category:"Sepatu",    variants:["39","40","41","42","43"],      price:480000, rating:4.8, sold:744,  image:"👟", bg:"linear-gradient(135deg,#ffedd5,#fed7aa)" },
+    "Sandal":          { category:"Sepatu",    variants:["36","37","38","39","40","41"], price:125000, rating:4.6, sold:1089, image:"🩴", bg:"linear-gradient(135deg,#fce7f3,#f9a8d4)" },
+    "Tas Ransel":      { category:"Tas",       variants:["Small","Medium","Large"],      price:275000, rating:4.7, sold:512,  image:"🎒", bg:"linear-gradient(135deg,#e0f2fe,#bae6fd)" },
+    "Tas Selempang":   { category:"Tas",       variants:["Kecil","Sedang"],             price:185000, rating:4.5, sold:338,  image:"👜", bg:"linear-gradient(135deg,#f0fdf4,#bbf7d0)" },
+    "Dompet":          { category:"Aksesoris", variants:["Pria","Wanita"],              price:95000,  rating:4.6, sold:923,  image:"👛", bg:"linear-gradient(135deg,#fef3c7,#fde68a)" },
+    "Topi":            { category:"Aksesoris", variants:["Polos","Bordir","Snapback"],  price:75000,  rating:4.4, sold:667,  image:"🧢", bg:"linear-gradient(135deg,#f1f5f9,#e2e8f0)" },
+    "Jam Tangan":      { category:"Aksesoris", variants:["Hitam","Coklat","Silver"],    price:520000, rating:4.8, sold:251,  image:"⌚", bg:"linear-gradient(135deg,#ffe4e6,#fecdd3)" },
+  };
+
+  const cart = {};
+  let activeCat = 'all';
+  let orderNumber = '';
+
+  function fmtRp(n) { return 'Rp ' + n.toLocaleString('id-ID'); }
+
+  function renderStars(r) {
+    const full = Math.floor(r);
+    const half = r % 1 >= 0.5;
+    return '★'.repeat(full) + (half ? '½' : '') + '☆'.repeat(5 - full - (half ? 1 : 0));
+  }
+
+  // ─── Render product grid ─────────────────────────────────────────────────
+  function renderProducts() {
+    const q = (document.getElementById('search-input').value || '').trim().toLowerCase();
+    const grid = document.getElementById('product-grid');
+    const noRes = document.getElementById('no-results');
+
+    const keys = Object.keys(catalog).filter(k => {
+      const p = catalog[k];
+      const catOk = activeCat === 'all' || p.category === activeCat;
+      const searchOk = !q || k.toLowerCase().includes(q) || p.category.toLowerCase().includes(q);
+      return catOk && searchOk;
+    });
+
+    if (keys.length === 0) {
+      grid.innerHTML = '';
+      noRes.style.display = '';
+      return;
+    }
+    noRes.style.display = 'none';
+
+    grid.innerHTML = keys.map(k => {
+      const p = catalog[k];
+      const qty = cart[k]?.qty || 0;
+      return `
+      <div class="product-card">
+        <div class="product-img-area" style="background:${p.bg}">
+          <span class="product-emoji">${p.image}</span>
+          <span class="cat-badge">${p.category}</span>
+          ${qty > 0 ? `<span class="in-cart-badge">${qty}</span>` : ''}
+        </div>
+        <div class="product-info">
+          <div class="product-name">${k}</div>
+          <div class="star-row">
+            <span class="stars">${renderStars(p.rating)}</span>
+            <span class="rating-text">&nbsp;${p.rating}</span>
+          </div>
+          <div class="sold-text">${p.sold.toLocaleString('id-ID')} terjual</div>
+          <div class="product-price">${fmtRp(p.price)}</div>
+          ${qty === 0
+            ? `<button class="add-cart-btn" onclick="addToCart('${k}')">
+                <svg width="11" height="11" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2.5"><path stroke-linecap="round" stroke-linejoin="round" d="M12 4v16m8-8H4"/></svg>
+                Tambah
+               </button>`
+            : `<div class="in-card-qty">
+                <button class="in-card-btn" onclick="changeCartQty('${k}',-1)">−</button>
+                <span class="in-card-num">${qty}</span>
+                <button class="in-card-btn" onclick="changeCartQty('${k}',1)">+</button>
+               </div>`
+          }
+        </div>
+      </div>`;
+    }).join('');
+  }
+
+  // ─── Render cart ─────────────────────────────────────────────────────────
+  function renderCart() {
+    const container = document.getElementById('cart-items');
+    const empty     = document.getElementById('cart-empty');
+    const badge     = document.getElementById('cart-count-badge');
+    const keys      = Object.keys(cart);
+
+    if (keys.length === 0) {
+      container.style.display = 'none';
+      empty.style.display = '';
+      badge.style.display = 'none';
+      return;
+    }
+
+    empty.style.display = 'none';
+    container.style.display = '';
+    badge.style.display = '';
+    badge.textContent = keys.reduce((s, k) => s + cart[k].qty, 0) + ' item';
+
+    container.innerHTML = keys.map(k => {
+      const p = catalog[k];
+      const { qty, variant } = cart[k];
+      return `
+      <div class="cart-item">
+        <div class="cart-img" style="background:${p.bg}">${p.image}</div>
+        <div class="cart-info">
+          <div class="cart-name">${k}</div>
+          <select class="cart-variant-sel" onchange="updateVariant('${k}',this.value)">
+            ${p.variants.map(v => `<option value="${v}"${v===variant?' selected':''}>${v}</option>`).join('')}
+          </select>
+          <div class="cart-sub">${fmtRp(p.price * qty)}</div>
+        </div>
+        <div class="cart-controls">
+          <button class="del-btn" onclick="removeFromCart('${k}')" title="Hapus">
+            <svg xmlns="http://www.w3.org/2000/svg" width="14" height="14" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2.5"><path stroke-linecap="round" stroke-linejoin="round" d="M6 18L18 6M6 6l12 12"/></svg>
+          </button>
+          <div class="qty-inline">
+            <button class="qty-btn" onclick="changeCartQty('${k}',-1)">−</button>
+            <span class="qty-num">${qty}</span>
+            <button class="qty-btn" onclick="changeCartQty('${k}',1)">+</button>
+          </div>
+        </div>
+      </div>`;
+    }).join('');
+  }
+
+  // ─── Cart actions ────────────────────────────────────────────────────────
+  function addToCart(key) {
+    if (!cart[key]) cart[key] = { qty: 1, variant: catalog[key].variants[0] };
+    else cart[key].qty++;
+    renderProducts();
+    renderCart();
+    calcTotal();
+  }
+
+  function removeFromCart(key) {
+    delete cart[key];
+    renderProducts();
+    renderCart();
+    calcTotal();
+  }
+
+  function changeCartQty(key, delta) {
+    if (!cart[key]) return;
+    const newQty = cart[key].qty + delta;
+    if (newQty <= 0) { removeFromCart(key); return; }
+    cart[key].qty = newQty;
+    renderProducts();
+    renderCart();
+    calcTotal();
+  }
+
+  function updateVariant(key, variant) {
+    if (cart[key]) cart[key].variant = variant;
+  }
+
+  // ─── Filters ─────────────────────────────────────────────────────────────
+  function setCat(el, cat) {
+    activeCat = cat;
+    document.querySelectorAll('.cat-pill').forEach(p => p.classList.remove('active'));
+    el.classList.add('active');
+    renderProducts();
+  }
+
+  // ─── Total ───────────────────────────────────────────────────────────────
+  function calcTotal() {
+    const total = Object.keys(cart).reduce((s, k) => s + catalog[k].price * cart[k].qty, 0);
+    document.getElementById('sum-subtotal').textContent = fmtRp(total);
+    document.getElementById('sum-total').textContent    = fmtRp(total);
+    document.getElementById('big-total').textContent    = fmtRp(total);
+  }
+
+  // ─── WhatsApp ────────────────────────────────────────────────────────────
+  function sendWA() {
+    const name    = document.getElementById('cust-name').value.trim();
+    const wa      = document.getElementById('cust-wa').value.trim();
+    const address = document.getElementById('cust-addr').value.trim();
+    const notes   = document.getElementById('notes').value.trim();
+
+    if (!name || !wa || !address) {
+      alert('⚠️ Harap lengkapi Nama, No. WhatsApp, dan Alamat Pengiriman.');
+      return;
+    }
+
+    const keys = Object.keys(cart);
+    if (keys.length === 0) { alert('⚠️ Harap pilih minimal satu produk.'); return; }
+
+    let itemLines = '';
+    let grandTotal = 0;
+    keys.forEach((k, i) => {
+      const { qty, variant } = cart[k];
+      const sub = catalog[k].price * qty;
+      grandTotal += sub;
+      itemLines += `\n${i + 1}. *${k}*\n   Varian : ${variant}  |  Qty : ${qty} pcs\n   Subtotal : *${fmtRp(sub)}*\n`;
+    });
+
+    const tanggal = new Date().toLocaleDateString('id-ID', { day:'2-digit', month:'long', year:'numeric' });
+
+    const msg =
+`🛍️ *TOKO SERBA ADA*
+━━━━━━━━━━━━━━━━━━━━━━━━
+📋 *No. Pesanan :* ${orderNumber}
+📅 *Tanggal     :* ${tanggal}
+
+👤 *DATA PEMESAN*
+Nama   : ${name}
+WA     : +62${wa}
+Alamat : ${address}
+
+🛒 *DAFTAR PESANAN*
+━━━━━━━━━━━━━━━━━━━━━━━━${itemLines}
+━━━━━━━━━━━━━━━━━━━━━━━━
+💰 *TOTAL : ${fmtRp(grandTotal)}*
+_Ongkos kirim belum termasuk_
+${notes ? '\n📝 *Catatan :* ' + notes + '\n' : ''}
+Mohon konfirmasinya. Terima kasih! 🙏`;
+
+    window.open('https://wa.me/6287878897541?text=' + encodeURIComponent(msg), '_blank');
+  }
+
+  // ─── Init ────────────────────────────────────────────────────────────────
+  function init() {
+    const num = Math.floor(10000 + Math.random() * 90000);
+    orderNumber = 'ORD-' + num;
+    const span = document.querySelector('#order-no span');
+    if (span) span.textContent = orderNumber;
+    const now = new Date();
+    document.getElementById('order-date').textContent =
+      now.toLocaleDateString('id-ID', { day:'2-digit', month:'short', year:'numeric' });
+    renderProducts();
+    renderCart();
+  }
+
+  init();
+</script>
+</body>
+</html>
